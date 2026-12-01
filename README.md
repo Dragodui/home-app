@@ -6,7 +6,7 @@ This repository now contains the monorepo root. The Expo client lives in `client
 
 ## Tech Stack
 
-[![Stack](https://skillicons.dev/icons?i=go,ts,react,tailwind,sqlite,redis,docker,nginx,githubactions,linux,prometheus,grafana,vercel&theme=dark&perline=15)]()
+[![Stack](https://skillicons.dev/icons?i=go,sqlite,redis,docker,prometheus,grafana&theme=dark&perline=15)]()
 
 ![Expo](https://img.shields.io/badge/Expo-000020?logo=expo&logoColor=white)
 ![OpenSearch](https://img.shields.io/badge/OpenSearch-005EB8?logo=opensearch&logoColor=white)
