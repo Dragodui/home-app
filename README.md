@@ -8,17 +8,10 @@ This repository now contains the monorepo root. The Expo client lives in `client
 
 [![Stack](https://skillicons.dev/icons?i=go,sqlite,redis,docker,prometheus,grafana&theme=dark&perline=15)]()
 
-![Expo](https://img.shields.io/badge/Expo-000020?logo=expo&logoColor=white)
-![OpenSearch](https://img.shields.io/badge/OpenSearch-005EB8?logo=opensearch&logoColor=white)
-![Fluent Bit](https://img.shields.io/badge/Fluent%20Bit-49BDA5?logo=fluentbit&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini%20OCR-8E75B2?logo=googlegemini&logoColor=white)
-![Home Assistant](https://img.shields.io/badge/Home%20Assistant-18BCF2?logo=homeassistant&logoColor=white)
-![s7a](https://img.shields.io/badge/s7a-self--hosted%20storage-555)
-
 - **API**: Go, chi, GORM, WebSockets, Swagger
 - **Client**: Expo / React Native (iOS, Android, web PWA on Vercel), Zustand, NativeWind
 - **Data**: SQLite (production), Postgres (still supported), Redis cache
-- **Files**: [s7a](https://github.com/Dragodui/s7a), self-hosted storage on the same server (Cloudflare R2 still supported)
+- **Files**: custom self-hosted storage on the same server (Cloudflare R2 still supported)
 - **Ops**: Docker Compose, nginx + Let's Encrypt, GitHub Actions deploy over SSH, Prometheus + Grafana, Fluent Bit + OpenSearch
 
 ## App Architecture
