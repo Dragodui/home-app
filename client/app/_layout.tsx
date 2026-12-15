@@ -20,6 +20,7 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { NotificationBridge } from "@/components/NotificationBridge";
 import { AlertProvider } from "@/components/ui/alert";
 import { ToastProvider } from "@/components/ui/toast";
+import { useDocumentBackground } from "@/lib/useDocumentBackground";
 import { wsManager } from "@/lib/websocket";
 import { useAuthStore } from "@/stores/authStore";
 import { useHomeStore } from "@/stores/homeStore";
@@ -85,6 +86,7 @@ function RootLayoutNav() {
 
 function AppContent() {
   const { theme } = useTheme();
+  useDocumentBackground(theme.background, theme.isDark);
 
   return (
     <GestureHandlerRootView className={`flex-1 ${theme.isDark ? "bg-background-dark" : "bg-background"}`}>

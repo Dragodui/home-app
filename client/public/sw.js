@@ -1,4 +1,4 @@
-const CACHE_NAME = "household-manager-v2";
+const CACHE_NAME = "household-manager-v3";
 const SHELL_URLS = [
   "/",
   "/manifest.json",
