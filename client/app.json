@@ -29,7 +29,7 @@
       "name": "HŌME",
       "shortName": "HŌME",
       "themeColor": "#1C1C1E",
-      "backgroundColor": "#FFFFFF",
+      "backgroundColor": "#1C1C1E",
       "display": "standalone",
       "output": "single"
     },

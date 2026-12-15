@@ -38,6 +38,15 @@ if (!html.includes('rel="manifest"')) {
   html = html.replace('</head>', pwaHead + '</head>');
 }
 
+// Page color before the app loads, matching the default dark theme. After that
+// useDocumentBackground keeps it in sync with the selected theme.
+if (!html.includes('id="page-background"')) {
+  html = html.replace(
+    '</head>',
+    '<style id="page-background">html, body { background-color: #1C1C1E; }</style>\n</head>',
+  );
+}
+
 // Inject SW script before </body>
 if (!html.includes('serviceWorker.register')) {
   html = html.replace('</body>', swScript + '</body>');
