@@ -17,6 +17,8 @@ import {
   Wallet,
   Wrench,
 } from "lucide-react-native";
+import { getApiErrorMessage, getApiErrorStatus } from "@/lib/api";
+import type { Translations } from "@/lib/i18n";
 import type { Bill } from "@/lib/types";
 
 export type BudgetPeriod = "month" | "year" | "all";
@@ -45,6 +47,28 @@ export const BILL_CATEGORY_ICON_OPTIONS: readonly { value: string; icon: LucideI
 
 export function getBillCategoryIcon(iconId: string | undefined): LucideIcon {
   return BILL_CATEGORY_ICON_OPTIONS.find((option) => option.value === iconId)?.icon ?? DollarSign;
+}
+
+/** Turns a failed receipt scan into a message that names the cause. */
+export function getScanErrorMessage(error: unknown, t: Translations["budget"]): string {
+  const status = getApiErrorStatus(error);
+  switch (status) {
+    case undefined:
+      // fetch rejects with a TypeError when the request gets no response.
+      return error instanceof TypeError ? t.scanNetworkError : t.scanFailed;
+    case 400:
+      return getApiErrorMessage(error, t.scanFailed);
+    case 413:
+      return t.scanTooLarge;
+    case 429:
+      return t.scanRateLimited;
+    case 502:
+    case 503:
+    case 504:
+      return t.scanUnavailable;
+    default:
+      return `${t.scanFailed} (HTTP ${status})`;
+  }
 }
 
 export const WEEKLY_RECURRENCE_DAYS = [

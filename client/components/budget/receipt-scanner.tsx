@@ -43,12 +43,14 @@ interface ReceiptScannerProps {
   fileType: "image" | "pdf" | null;
   fileName: string | null;
   scanning: boolean;
+  scanFailed: boolean;
   ocrResult: OCRResult | null;
   language: string;
   currency: string;
   onTakePhoto: () => void;
   onPickFile: () => void;
   onReset: () => void;
+  onRetry: () => void;
   onRetryWithLanguage: (language: string) => void;
 }
 
@@ -57,12 +59,14 @@ const ReceiptScanner: FC<ReceiptScannerProps> = ({
   fileType,
   fileName,
   scanning,
+  scanFailed,
   ocrResult,
   language,
   currency,
   onTakePhoto,
   onPickFile,
   onReset,
+  onRetry,
   onRetryWithLanguage,
 }) => {
   const { theme } = useTheme();
@@ -94,6 +98,8 @@ const ReceiptScanner: FC<ReceiptScannerProps> = ({
           <TextLink subtle title={t.budget.changePhoto} onPress={onReset} className="self-center mb-3" />
 
           {!ocrResult && scanning && <Button title={t.budget.processing} onPress={() => {}} loading disabled />}
+
+          {!ocrResult && !scanning && scanFailed && <Button title={t.verify.tryAgain} onPress={onRetry} />}
 
           {ocrResult && (
             <>

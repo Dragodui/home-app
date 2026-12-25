@@ -24,6 +24,7 @@ import {
   type BudgetScope,
   buildBudgetTrends,
   getBillCategoryIcon,
+  getScanErrorMessage,
   type SplitMode,
 } from "@/components/budget/budget-utils";
 import ReceiptCard from "@/components/budget/receipt-card";
@@ -108,6 +109,7 @@ export default function BudgetScreen() {
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState("");
   const [scanning, setScanning] = useState(false);
+  const [scanFailed, setScanFailed] = useState(false);
   const [ocrResult, setOcrResult] = useState<OCRResult | null>(null);
 
   // Receipt history state
@@ -187,6 +189,7 @@ export default function BudgetScreen() {
     setSelectedFileName(null);
     setOcrResult(null);
     setScanning(false);
+    setScanFailed(false);
   };
 
   const handleOpenCreateModal = () => {
@@ -490,6 +493,7 @@ export default function BudgetScreen() {
         setSelectedFileType("image");
         setSelectedFileName("receipt.jpg");
         setOcrResult(null);
+        setScanFailed(false);
       }
     } catch (error) {
       console.error("Camera error:", error);
@@ -511,6 +515,7 @@ export default function BudgetScreen() {
         setSelectedFileType(isPdf ? "pdf" : "image");
         setSelectedFileName(asset.name);
         setOcrResult(null);
+        setScanFailed(false);
       }
     } catch (error) {
       console.error("File picker error:", error);
@@ -522,6 +527,7 @@ export default function BudgetScreen() {
     if (!selectedImageUri) return;
 
     setScanning(true);
+    setScanFailed(false);
     try {
       let result: OCRResult;
 
@@ -549,27 +555,19 @@ export default function BudgetScreen() {
       }
     } catch (error) {
       console.error("Scan error:", error);
-      alert(t.common.error, t.budget.scanFailed);
+      setScanFailed(true);
+      alert(t.common.error, getScanErrorMessage(error, t.budget));
     } finally {
       setScanning(false);
     }
-  }, [
-    alert,
-    selectedFileName,
-    selectedFileType,
-    selectedImageUri,
-    selectedLanguage,
-    t.budget.noTotalDetected,
-    t.budget.scanFailed,
-    t.common.error,
-  ]);
+  }, [alert, selectedFileName, selectedFileType, selectedImageUri, selectedLanguage, t.budget, t.common.error]);
 
-  // Auto-process receipt when image is selected
+  // Auto-process receipt when image is selected. A failed scan waits for a manual retry.
   useEffect(() => {
-    if (selectedImageUri && !ocrResult && !scanning) {
+    if (selectedImageUri && !ocrResult && !scanning && !scanFailed) {
       handleProcessReceipt();
     }
-  }, [selectedImageUri, ocrResult, scanning, handleProcessReceipt]);
+  }, [selectedImageUri, ocrResult, scanning, scanFailed, handleProcessReceipt]);
 
   const getCategoryColor = (categoryId?: number) => {
     const category = categories.find((c) => c.id === categoryId);
@@ -882,12 +880,14 @@ export default function BudgetScreen() {
           fileType={selectedFileType}
           fileName={selectedFileName}
           scanning={scanning}
+          scanFailed={scanFailed}
           ocrResult={ocrResult}
           language={selectedLanguage}
           currency={homeCurrency}
           onTakePhoto={handleTakePhoto}
           onPickFile={handlePickFile}
           onReset={resetScanState}
+          onRetry={handleProcessReceipt}
           onRetryWithLanguage={(language) => {
             setSelectedLanguage(language);
             setOcrResult(null);
