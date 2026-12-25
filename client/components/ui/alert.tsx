@@ -12,6 +12,7 @@ interface AlertButton {
 }
 
 interface AlertState {
+  id: number;
   visible: boolean;
   title: string;
   message?: string;
@@ -33,6 +34,7 @@ export function useAlert(): AlertContextValue {
 export const AlertProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const { theme } = useTheme();
   const [state, setState] = useState<AlertState>({
+    id: 0,
     visible: false,
     title: "",
     message: undefined,
@@ -44,12 +46,13 @@ export const AlertProvider: FC<{ children: ReactNode }> = ({ children }) => {
   }, []);
 
   const alert = useCallback((title: string, message?: string, buttons?: AlertButton[]) => {
-    setState({
+    setState((s) => ({
+      id: s.visible ? s.id : s.id + 1,
       visible: true,
       title,
       message,
       buttons: buttons && buttons.length > 0 ? buttons : [{ text: "OK" }],
-    });
+    }));
   }, []);
 
   const handlePress = (button: AlertButton) => {
@@ -62,7 +65,15 @@ export const AlertProvider: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <AlertContext.Provider value={{ alert }}>
       {children}
-      <RNModal visible={state.visible} animationType="fade" transparent statusBarTranslucent onRequestClose={close}>
+      {/* On web, modals stack in mount order. The new key remounts the alert so it lands above any open sheet. */}
+      <RNModal
+        key={state.id}
+        visible={state.visible}
+        animationType="fade"
+        transparent
+        statusBarTranslucent
+        onRequestClose={close}
+      >
         <TouchableWithoutFeedback onPress={close}>
           <View
             className="flex-1 justify-center items-center px-8"
