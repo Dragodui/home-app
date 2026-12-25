@@ -1010,6 +1010,9 @@ export const imageApi = {
 };
 
 // ============ OCR API ============
+// Same limit as the backend (maxOCRFileSize).
+const MAX_OCR_FILE_SIZE = 10 * 1024 * 1024;
+
 export const ocrApi = {
   process: async (fileUri: string, fileName: string, mimeType: string, language?: string): Promise<OCRResult> => {
     const formData = new FormData();
@@ -1017,6 +1020,12 @@ export const ocrApi = {
     if (Platform.OS === "web") {
       const response = await fetch(fileUri);
       const blob = await response.blob();
+      // The proxy rejects large bodies without CORS headers, so the browser would report a network error.
+      if (blob.size > MAX_OCR_FILE_SIZE) {
+        const error = new Error("Receipt file is too large") as ApiError;
+        error.status = 413;
+        throw error;
+      }
       formData.append("file", blob, fileName);
     } else {
       // @ts-expect-error - React Native FormData accepts object with uri/name/type

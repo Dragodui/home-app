@@ -24,6 +24,7 @@ import {
   type BudgetScope,
   buildBudgetTrends,
   getBillCategoryIcon,
+  getScanErrorMessage,
   type SplitMode,
 } from "@/components/budget/budget-utils";
 import ReceiptCard from "@/components/budget/receipt-card";
@@ -555,20 +556,11 @@ export default function BudgetScreen() {
     } catch (error) {
       console.error("Scan error:", error);
       setScanFailed(true);
-      alert(t.common.error, t.budget.scanFailed);
+      alert(t.common.error, getScanErrorMessage(error, t.budget));
     } finally {
       setScanning(false);
     }
-  }, [
-    alert,
-    selectedFileName,
-    selectedFileType,
-    selectedImageUri,
-    selectedLanguage,
-    t.budget.noTotalDetected,
-    t.budget.scanFailed,
-    t.common.error,
-  ]);
+  }, [alert, selectedFileName, selectedFileType, selectedImageUri, selectedLanguage, t.budget, t.common.error]);
 
   // Auto-process receipt when image is selected. A failed scan waits for a manual retry.
   useEffect(() => {
